@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-and-generate-sbom:
-    name: Build Image and Generate SBOM
+    name: Build, Scan and Generate SBOM
     runs-on: ubuntu-latest
 
     steps:
@@ -22,6 +22,17 @@ jobs:
       - name: Build Docker image
         run: |
           docker build -t secure-software-supply-chain:${{ github.sha }} .
+
+      - name: Scan image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            ghcr.io/aquasecurity/trivy:0.76.2 \
+            image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            secure-software-supply-chain:${{ github.sha }}
 
       - name: Generate SPDX SBOM
         run: |
