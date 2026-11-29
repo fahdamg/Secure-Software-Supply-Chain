@@ -1,0 +1,9 @@
+# Generated SBOM files
+sbom.spdx.json
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
